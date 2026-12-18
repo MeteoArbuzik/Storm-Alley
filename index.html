@@ -24,8 +24,6 @@ html,body{touch-action:none;-webkit-user-select:none;user-select:none}
 .tbtn.on{background:rgba(255,179,71,.65);color:#111}
 .arr{font-size:28px}
 .touch #speed{left:50%;bottom:auto;top:14px;transform:translateX(-50%)}
-#joy{position:fixed;left:24px;bottom:calc(28px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);touch-action:none;align-items:center;justify-content:center}
-#knob{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none}
 .tbtn{position:fixed;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--panel);color:var(--fg);font:700 12px "Trebuchet MS",sans-serif;touch-action:none;align-items:center;justify-content:center}
 #sbBtn{left:14px;top:76px;color:var(--fg);border:0;font:inherit;font-size:14px;cursor:pointer}
 #chaseBtn{left:14px;top:116px;color:var(--fg);border:0;font:inherit;font-size:14px;cursor:pointer;z-index:50;background:rgba(255,179,71,.35)}
@@ -66,7 +64,6 @@ html,body{touch-action:none;-webkit-user-select:none;user-select:none}
 <button class="p" id="sbBtn">Sandbox (T)</button>
 <button class="p" id="chaseBtn">🚗 Chase</button>
 <div class="p" id="sb"><b>Sandbox</b><br>Teleport <select id="tp"></select><br>Time of day <input type="range" id="tod" min="0" max="100" value="50"><br>Car color <span id="cols"></span><br><button class="t" id="bring">Bring car to me</button></div>
-<div class="tc" id="joy" style="display:none!important"><div id="knob"></div></div>
 <div class="tc tbtn arr" id="bLf">◀</div>
 <div class="tc tbtn arr" id="bRt">▶</div>
 <div class="tc tbtn arr" id="bUp">▲</div>
@@ -255,24 +252,76 @@ const rnd=Math.random;
 
 const gnd=new T.Mesh(new T.PlaneGeometry(H*2+200,H*2+200),new T.MeshLambertMaterial({color:0x6f9b55}));gnd.rotation.x=-Math.PI/2;scene.add(gnd);
 const sh=new T.Shape();for(let x=-H;x<=H;x+=100){x==-H?sh.moveTo(x,-rz(x)):sh.lineTo(x,-rz(x))}sh.lineTo(H,-H);sh.lineTo(-H,-H);
-const tx=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:0xcdb27a}));tx.rotation.x=-Math.PI/2;tx.position.y=.05;scene.add(tx);
+const tx=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshLambertMaterial({color:0xcdb27a}));tx.rotation.x=-Math.PI/2;tx.position.y=.005;scene.add(tx);
 const wm=new T.MeshLambertMaterial({color:0x3f78b0});
 for(let x=-H;x<H;x+=100){const a=rz(x),b=rz(x+100),m=new T.Mesh(new T.BoxGeometry(Math.hypot(100,b-a),.2,44),wm);m.position.set(x+50,.12,(a+b)/2);m.rotation.y=-Math.atan2(b-a,100);scene.add(m)}
 for(let i=0;i<70;i++){const x=(rnd()-.5)*7600,z=(rnd()-.5)*7600,s=100+rnd()*250,t=z>rz(x);
-const m=new T.Mesh(new T.PlaneGeometry(s,s*(.5+rnd())),new T.MeshLambertMaterial({color:t?[0xbfa66b,0xa8b870][i%2]:[0x86b05a,0xa7c46a,0x5f8c48][i%3]}));m.rotation.x=-Math.PI/2;m.position.set(x,.08,z);scene.add(m)}
+const m=new T.Mesh(new T.PlaneGeometry(s,s*(.5+rnd())),new T.MeshLambertMaterial({color:t?[0xbfa66b,0xa8b870][i%2]:[0x86b05a,0xa7c46a,0x5f8c48][i%3]}));m.rotation.x=-Math.PI/2;m.position.set(x,.005,z);scene.add(m)}
 const rm=new T.MeshLambertMaterial({color:0x3a3a40}),ym=new T.MeshBasicMaterial({color:0xe8c547});
 for(const[i,j]of RD){const a=C[i],b=C[j],dx=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dz),ang=Math.atan2(dx,dz),mx=(a[1]+b[1])/2,mz=(a[2]+b[2])/2;
-const r=new T.Mesh(new T.BoxGeometry(14,.2,L),rm);r.position.set(mx,.25,mz);r.rotation.y=ang;scene.add(r);
-const l=new T.Mesh(new T.BoxGeometry(.5,.05,L),ym);l.position.set(mx,.4,mz);l.rotation.y=ang;scene.add(l)}
-const bm=[0x8d949c,0xa9afb5,0x6e7782,0xc2b8a8,0x7f8a96].map(c=>new T.MeshLambertMaterial({color:c}));
+const rg=new T.BoxGeometry(14,.2,L);const ruv=rg.attributes.uv;for(let q=8;q<12;q++){ruv.setXY(q,ruv.getX(q)*2.8,ruv.getY(q)*(L/5))}ruv.needsUpdate=true;const r=new T.Mesh(rg,rm);r.position.set(mx,-.075,mz);r.rotation.y=ang;scene.add(r);
+const l=new T.Mesh(new T.BoxGeometry(.5,.015,L),ym);l.position.set(mx,.0325,mz);l.rotation.y=ang;scene.add(l)}
+const bm=[0x8d949c,0xa9afb5,0x6e7782,0xc2b8a8,0x7f8a96].map(c=>new T.MeshLambertMaterial({color:c,roughness:.92}));
 const ug=new T.BoxGeometry(1,1,1);ug.translate(0,.5,0);
-for(const[n,cx,cz,R,tall]of C)for(let i=0;i<R*.45;i++){const a=rnd()*6.28,r=R*Math.sqrt(rnd()),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(roadD(x,z)<22)continue;
-const f=1-r/R,h=8+f*f*tall*rnd()+rnd()*14,m=new T.Mesh(ug,bm[i%5]);m.scale.set(14+rnd()*18,h,14+rnd()*18);m.position.set(x,.1,z);scene.add(m)}
-const NT=2600,tm=new T.InstancedMesh(new T.ConeGeometry(4,16,6).translate(0,8,0),new T.MeshLambertMaterial({color:0xffffff}),NT),d=new T.Object3D();let k=0;
+// Окна собираются в InstancedMesh: фасады выглядят детальнее без тысяч отдельных объектов.
+const winGeo=new T.BoxGeometry(1.65,1.55,.12),winMat=new T.MeshStandardMaterial({color:0x263e50,roughness:.28,metalness:.18,emissive:0x101b25,emissiveIntensity:.35});
+const litWinMat=new T.MeshStandardMaterial({color:0x8a7950,roughness:.35,emissive:0x6a4b20,emissiveIntensity:.28});
+const winMax=18000,winDark=new T.InstancedMesh(winGeo,winMat,winMax),winLit=new T.InstancedMesh(winGeo,litWinMat,winMax);winDark.frustumCulled=false;winLit.frustumCulled=false;
+const wi=new T.Object3D();let wdn=0,wln=0;
+for(const[n,cx,cz,R,tall]of C)for(let i=0;i<R*.45;i++){
+ const a=rnd()*6.28,r=R*Math.sqrt(rnd()),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(roadD(x,z)<22)continue;
+ const f=1-r/R,h=8+f*f*tall*rnd()+rnd()*14,bw=14+rnd()*18,bd=14+rnd()*18;
+ const m=new T.Mesh(ug,bm[i%5]);m.scale.set(bw,h,bd);m.position.set(x,.1,z);scene.add(m);
+ // Архитектурные детали: крыши разной формы, карнизы, входы и цоколь.
+ const low=h<22,roofMat=new T.MeshStandardMaterial({color:[0x45484d,0x62564c,0x777b80,0x4b5058][i%4],roughness:.94});
+ const trimMat=new T.MeshStandardMaterial({color:0xd0c8b8,roughness:.88});
+ const base=new T.Mesh(new T.BoxGeometry(bw+1,.55,bd+1),trimMat);base.position.set(x,.1+.275,z);scene.add(base);
+ if(low){
+   // Двускатная крыша из двух скатов.
+   const roofA=new T.Mesh(new T.BoxGeometry(bw*.58,.38,bd+1.8),roofMat),roofB=roofA.clone();
+   roofA.position.set(x-bw*.22,.1+h+.18,z);roofA.rotation.z=.42;
+   roofB.position.set(x+bw*.22,.1+h+.18,z);roofB.rotation.z=-.42;scene.add(roofA,roofB);
+   // Небольшой входной козырёк и дверь на фасаде.
+   const door=new T.Mesh(new T.BoxGeometry(1.55,2.9,.16),new T.MeshStandardMaterial({color:0x49382d,roughness:.8}));door.position.set(x-bw*.22,1.65,z+bd*.501);scene.add(door);
+   // Козырёк над дверью: поднят над проёмом, с кронштейнами и стойками.
+   const porch=new T.Mesh(new T.BoxGeometry(3.8,.22,2.1),roofMat);porch.position.set(x-bw*.22,3.35,z+bd*.62);scene.add(porch);
+   const porchUnder=new T.Mesh(new T.BoxGeometry(3.55,.08,1.9),trimMat);porchUnder.position.set(x-bw*.22,3.22,z+bd*.62);scene.add(porchUnder);
+   const postMat=new T.MeshLambertMaterial({color:0xe0d8c8});for(const px of [-1.55,1.55]){const post=new T.Mesh(new T.BoxGeometry(.16,3.05,.16),postMat);post.position.set(x-bw*.22+px,1.55,z+bd*.69);scene.add(post);
+     const bracket=new T.Mesh(new T.BoxGeometry(.12,.75,.12),postMat);bracket.position.set(x-bw*.22+px*.72,3.02,z+bd*.56);bracket.rotation.x=.45;scene.add(bracket)}
+ }else{
+   // Плоская крыша с парапетом и вентиляционными блоками для городских зданий.
+   const roof=new T.Mesh(new T.BoxGeometry(bw+1,.45,bd+1),roofMat);roof.position.set(x,.1+h+.2,z);scene.add(roof);
+   const parapet=new T.Mesh(new T.BoxGeometry(bw+1,.7,.35),trimMat);parapet.position.set(x,.1+h+.72,z+bd*.48);scene.add(parapet);
+   const vent=new T.Mesh(new T.BoxGeometry(Math.max(2,bw*.18),1.1,Math.max(2,bd*.16)),new T.MeshStandardMaterial({color:0x777b7e,roughness:1}));vent.position.set(x+bw*.22,.1+h+.95,z-bd*.18);scene.add(vent);
+ }
+ // Горизонтальные ряды окон на двух видимых фасадах; оставляем отступы от углов.
+ const floors=Math.max(1,Math.floor((h-4)/4.2)),colsZ=Math.max(2,Math.floor(bw/4.2)),colsX=Math.max(2,Math.floor(bd/4.2));
+ for(let fl=0;fl<floors;fl++){
+  const wy=2.4+fl*4.2;
+  for(let q=0;q<colsZ;q++){
+   const wx=x-bw*.38+(bw*.76)*(q/Math.max(1,colsZ-1));
+   wi.position.set(wx,wy,z+bd*.501);wi.rotation.set(0,0,0);wi.scale.set(1,1,1);wi.updateMatrix();
+   if(rnd()<.13&&wln<winMax)winLit.setMatrixAt(wln++,wi.matrix);else if(wdn<winMax)winDark.setMatrixAt(wdn++,wi.matrix);
+  }
+  for(let q=0;q<colsX;q++){
+   const wz=z-bd*.38+(bd*.76)*(q/Math.max(1,colsX-1));
+   wi.position.set(x+bw*.501,wy,wz);wi.rotation.set(0,Math.PI/2,0);wi.scale.set(1,1,1);wi.updateMatrix();
+   if(rnd()<.13&&wln<winMax)winLit.setMatrixAt(wln++,wi.matrix);else if(wdn<winMax)winDark.setMatrixAt(wdn++,wi.matrix);
+  }
+ }
+}
+winDark.count=wdn;winLit.count=wln;winDark.instanceMatrix.needsUpdate=true;winLit.instanceMatrix.needsUpdate=true;scene.add(winDark,winLit);
+const NT=2600,d=new T.Object3D();
+const tm=new T.InstancedMesh(new T.ConeGeometry(8,25,10).translate(0,16,0),new T.MeshLambertMaterial({color:0xffffff,roughness:1}),NT);
+const trunkMat=new T.MeshLambertMaterial({color:0x765034,roughness:1});
+const trunks=new T.InstancedMesh(new T.CylinderGeometry(1.15,1.8,11,7).translate(0,5.5,0),trunkMat,NT);
+let k=0;
 while(k<NT){const x=(rnd()-.5)*7800,z=(rnd()-.5)*7800,tex=z>rz(x);if(tex&&rnd()>.35)continue;
 if(roadD(x,z)<16||Math.abs(z-rz(x))<30||C.some(c=>Math.hypot(x-c[1],z-c[2])<c[3]+30))continue;
-const s=.6+rnd()*1.1;d.position.set(x,0,z);d.scale.set(s,s,s);d.updateMatrix();tm.setMatrixAt(k,d.matrix);tm.setColorAt(k,new T.Color(tex?0x7a8a4a:0x2f6b35));k++}
-scene.add(tm);
+const s=.65+rnd()*.8;d.position.set(x,0,z);d.scale.set(s,s*(.85+rnd()*.35),s);d.rotation.y=rnd()*Math.PI*2;d.updateMatrix();
+tm.setMatrixAt(k,d.matrix);trunks.setMatrixAt(k,d.matrix);
+tm.setColorAt(k,new T.Color(tex?[0x637b3e,0x718747,0x87964e][k%3]:[0x285c32,0x326b39,0x3e7540][k%3]));k++}
+scene.add(trunks,tm);
 
 // ===== ОБЛАКА (разного размера) =====
 const cloudMat=new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.85,depthWrite:false});
@@ -298,10 +347,19 @@ const clouds=[];
 const mat=c=>new T.MeshLambertMaterial({color:c});
 const carG=new T.Group(),body=new T.Group();carG.add(body);
 const bd=new T.Mesh(new T.BoxGeometry(2,.7,4.4),mat(0xc8302a));bd.position.y=.7;body.add(bd);
-const cab=new T.Mesh(new T.BoxGeometry(1.7,.6,2.2),new T.MeshLambertMaterial({color:0x1c2a3a}));cab.position.set(0,1.3,-.2);body.add(cab);
+const cab=new T.Mesh(new T.BoxGeometry(1.7,.6,2.2),new T.MeshLambertMaterial({color:0x1c2a3a,roughness:.25,metalness:.12}));cab.position.set(0,1.3,-.2);body.add(cab);
+const carGlass=new T.MeshStandardMaterial({color:0x29495c,roughness:.18,metalness:.22});
+const wind=new T.Mesh(new T.BoxGeometry(1.48,.46,.07),carGlass);wind.position.set(0,1.34, .91);wind.rotation.x=-.18;body.add(wind);
+const rearGlass=new T.Mesh(new T.BoxGeometry(1.45,.42,.07),carGlass);rearGlass.position.set(0,1.34,-1.28);rearGlass.rotation.x=.18;body.add(rearGlass);
+for(const side of [-1,1]){const sw=new T.Mesh(new T.BoxGeometry(.07,.38,1.45),carGlass);sw.position.set(side*.86,1.34,-.2);body.add(sw)}
+const bumperMat=mat(0x252a30),chromeMat=mat(0xb7bdc2);
+const frontB=new T.Mesh(new T.BoxGeometry(2.05,.18,.18),bumperMat);frontB.position.set(0,.43,2.22);body.add(frontB);
+const rearB=frontB.clone();rearB.position.z=-2.22;body.add(rearB);
+const grille=new T.Mesh(new T.BoxGeometry(.72,.24,.035),mat(0x171b20));grille.position.set(0,.66,2.23);body.add(grille);
+const hood=new T.Mesh(new T.BoxGeometry(1.55,.07,1.05),mat(0xb92b25));hood.position.set(0,1.07,1.35);body.add(hood);
 [[-.7,2.2,0xfff3b0],[.7,2.2,0xfff3b0],[-.7,-2.2,0xff2020],[.7,-2.2,0xff2020]].forEach(([x,z,c])=>{const l=new T.Mesh(new T.BoxGeometry(.4,.2,.1),new T.MeshBasicMaterial({color:c}));l.position.set(x,.8,z);body.add(l)});
 const wg=new T.CylinderGeometry(.4,.4,.3,12).rotateZ(Math.PI/2),wheels=[];
-[[-1.05,1.4],[1.05,1.4],[-1.05,-1.4],[1.05,-1.4]].forEach(([x,z])=>{const w=new T.Mesh(wg,mat(0x151515));w.position.set(x,.4,z);carG.add(w);wheels.push(w)});
+[[-1.05,1.4],[1.05,1.4],[-1.05,-1.4],[1.05,-1.4]].forEach(([x,z])=>{const w=new T.Mesh(wg,mat(0x151515));w.position.set(x,.4,z);carG.add(w);wheels.push(w);const rim=new T.Mesh(new T.CylinderGeometry(.2,.2,.315,12).rotateZ(Math.PI/2),chromeMat);rim.position.copy(w.position);carG.add(rim)});
 scene.add(carG);
 const pl=new T.Group();
 const pb=new T.Mesh(new T.BoxGeometry(.7,.9,.4),mat(0x2c5fa8));pb.position.y=1.15;
@@ -348,11 +406,16 @@ function botMesh(type,hex){const g=new T.Group(),col=new T.MeshLambertMaterial({
   if(type=='truck'){add(new T.BoxGeometry(2.4,2.7,8),col,0,2,-1);add(new T.BoxGeometry(2.3,2,2.2),botGlass,0,1.6,4.2);zs=3}
   else if(type=='pickup'){add(new T.BoxGeometry(2,.8,5.2),col,0,.8,0);add(new T.BoxGeometry(1.8,.7,1.9),botGlass,0,1.55,.6);add(new T.BoxGeometry(1.9,.4,2),botDark,0,1.15,-1.5);zs=1.7}
   else{add(botBodyG,col,0,.7,0);add(botCabG,botGlass,0,1.25,-.2)}
-  [[-1.05,zs],[1.05,zs],[-1.05,-zs],[1.05,-zs]].forEach(([x,z])=>add(botWheelG,botTire,x,.4,z));return g}
+  [[-1.05,zs],[1.05,zs],[-1.05,-zs],[1.05,-zs]].forEach(([x,z])=>{add(botWheelG,botTire,x,.4,z);const rim=new T.Mesh(new T.CylinderGeometry(.19,.19,.3,10).rotateZ(Math.PI/2),new T.MeshLambertMaterial({color:0x9ca3aa}));rim.position.set(x,.4,z);g.add(rim)});
+  const frontZ=type==='truck'?5.05:type==='pickup'?2.65:2.15,rearZ=type==='truck'?-5:type==='pickup'?-2.65:-2.15;
+  [-.72,.72].forEach(x=>{add(new T.BoxGeometry(.42,.2,.08),new T.MeshBasicMaterial({color:0xffefb0}),x,.85,frontZ);add(new T.BoxGeometry(.42,.2,.08),new T.MeshBasicMaterial({color:0xff3030}),x,.85,rearZ)});
+  add(new T.BoxGeometry(type==='truck'?2.45:2.05,.16,.18),botDark,0,.42,frontZ+.08);add(new T.BoxGeometry(type==='truck'?2.45:2.05,.16,.18),botDark,0,.42,rearZ-.08);
+  if(type!=='truck'){[-1,1].forEach(side=>add(new T.BoxGeometry(.06,.32,1.05),new T.MeshLambertMaterial({color:0x34566a}),side*.91,1.28,-.15))}
+  return g}
 function botNext(c){const from=c.to,o=botAdj[from].filter(n=>n!==c.from),pool=o.length?o:botAdj[from];c.from=from;c.to=pool[Math.floor(rnd()*pool.length)];c.len=Math.hypot(C[c.to][1]-C[c.from][1],C[c.to][2]-C[c.from][2]);c.p=0}
 // окно = то, что сейчас показывает мини-карта (2×2 км вокруг игрока)
 function botWin(){const px=mode=='car'?car.x:P.x,pz=mode=='car'?car.z:P.z,sx=Math.max(0,Math.min(600,X(px)-100)),sz=Math.max(0,Math.min(600,X(pz)-100)),x0=sx*10-H,z0=sz*10-H;return{px,pz,x0,z0,x1:x0+2000,z1:z0+2000}}
-function botPose(c){const A=C[c.from],B=C[c.to],t=c.p/c.len,dx=B[1]-A[1],dz=B[2]-A[2],fx=dx/c.len,fz=dz/c.len;c.g.position.set(A[1]+dx*t-fz*3.5,0,A[2]+dz*t+fx*3.5);c.g.rotation.y=Math.atan2(fx,fz)}
+function botPose(c){const A=C[c.from],B=C[c.to],t=c.p/c.len,dx=B[1]-A[1],dz=B[2]-A[2],fx=dx/c.len,fz=dz/c.len;c.g.position.set(A[1]+dx*t-fz*3.5,.025,A[2]+dz*t+fx*3.5);c.g.rotation.y=Math.atan2(fx,fz)}
 function botSet(c,i,t,fwd){const [a,b]=RD[i];c.from=fwd?a:b;c.to=fwd?b:a;c.len=Math.hypot(C[b][1]-C[a][1],C[b][2]-C[a][2]);c.p=(fwd?t:1-t)*c.len;c.on=true;c.g.visible=true;botPose(c)}
 // edge=true: появиться на границе мини-карты там, где дорога заходит в окно, и ехать внутрь
 function botSpawn(c,w,edge){const cand=[];
@@ -408,7 +471,7 @@ function chNext(c){const n=c.to,prev=c.from,tg=c.tgt;c.from=n;c.stop=null;
     const e=cdist[n][a]+tg.t*l<=cdist[n][b]+(1-tg.t)*l?a:b;let best=botAdj[n][0],bd=1e9;botAdj[n].forEach(m=>{const d=cdist[n][m]+cdist[m][e];if(d<bd){bd=d;best=m}});c.to=best}
   else{const o=botAdj[n].filter(m=>m!==prev),pool=o.length?o:botAdj[n];c.to=pool[Math.floor(rnd()*pool.length)]}
   c.len=Math.hypot(C[c.to][1]-C[n][1],C[c.to][2]-C[n][2]);c.p=0;c.seg=segIdx[n+','+c.to]}
-function chPose(c){const A=C[c.from],B=C[c.to],t=c.p/c.len,dx=B[1]-A[1],dz=B[2]-A[2],fx=dx/c.len,fz=dz/c.len;c.g.position.set(A[1]+dx*t-fz*c.off,0,A[2]+dz*t+fx*c.off);c.g.rotation.y=Math.atan2(fx,fz)}
+function chPose(c){const A=C[c.from],B=C[c.to],t=c.p/c.len,dx=B[1]-A[1],dz=B[2]-A[2],fx=dx/c.len,fz=dz/c.len;c.g.position.set(A[1]+dx*t-fz*c.off,.35,A[2]+dz*t+fx*c.off);c.g.rotation.y=Math.atan2(fx,fz)}
 // человек с видеокамерой в руках
 function chPerson(){const g=new T.Group(),m=c=>new T.MeshLambertMaterial({color:c}),bx=(w,h,d,c,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m(c));o.position.set(x,y,z);g.add(o);return o};
   bx(.6,.8,.35,0xe8591f,0,1.1,0);bx(.34,.34,.34,0xe0b48f,0,1.72,0);
@@ -458,7 +521,7 @@ const sdir=joy.x?-joy.x:(lf?1:0)-(rt?1:0);steerHold=sdir?Math.min(1,steerHold+dt
 car.yaw+=car.st*dt*1.5*Math.max(-1,Math.min(1,car.v/10))/(1+Math.abs(car.v)/45)}
 else car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),12*dt);
 car.x=Math.max(-H+50,Math.min(H-50,car.x+Math.sin(car.yaw)*car.v*dt));car.z=Math.max(-H+50,Math.min(H-50,car.z+Math.cos(car.yaw)*car.v*dt));
-carG.position.set(car.x,0,car.z);carG.rotation.y=car.yaw;body.rotation.z=-car.st*car.v*.002;wheels.forEach(w=>w.rotation.x+=car.v*dt/.4);
+carG.position.set(car.x,roadD(car.x,car.z)<8?.025:0,car.z);carG.rotation.y=car.yaw;body.rotation.z=-car.st*car.v*.002;wheels.forEach(w=>w.rotation.x+=car.v*dt/.4);
 cab.visible=!(mode=='car'&&view==1);
 if(mode=='foot'){if(K.ArrowLeft)P.yaw+=2*dt;if(K.ArrowRight)P.yaw-=2*dt;
 const f=Math.max(-1,Math.min(1,(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+joy.y)),s=Math.max(-1,Math.min(1,(K.KeyD?1:0)-(K.KeyA?1:0)+joy.x)),sp=sh?11:5.5,sy=Math.sin(P.yaw),cy_=Math.cos(P.yaw);
@@ -831,7 +894,7 @@ const CHS=(()=>{
     c.off+=(c.dir*c.lat-c.off)*Math.min(1,1.8*dt);
     const[ix,iz]=ideal(c),q=Math.min(1,9*dt);c.x+=(ix-c.x)*q;c.z+=(iz-c.z)*q;
     c.yaw+=angd(c.yaw,e.yaw+(c.dir<0?Math.PI:0))*Math.min(1,4*dt);
-    c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.yaw;c.wheels.forEach(w=>w.rotation.x+=c.v*dt/.42)}
+    c.g.position.set(c.x,.35,c.z);c.g.rotation.y=c.yaw;c.wheels.forEach(w=>w.rotation.x+=c.v*dt/.42)}
   function update(dt){
     cars.forEach(c=>{
       switch(c.st){
@@ -850,12 +913,6 @@ const CHS=(()=>{
 
 const isT=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||innerWidth<820;addEventListener('touchstart',()=>{document.body.classList.add('touch')},{once:true,passive:true});if(isT){document.body.classList.add('touch');$('hint').textContent='Tap Car to get in'}
 const press=c=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
-const jb=$('joy'),jk=$('knob');let jid=null;
-function jm(e){const r=jb.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const m=Math.hypot(dx,dy),c=Math.min(m,R*.8);if(m>0){dx*=c/m;dy*=c/m}joy.x=dx/(R*.8);joy.y=-dy/(R*.8);jk.style.transform='translate('+dx+'px,'+dy+'px)'}
-jb.addEventListener('pointerdown',e=>{jid=e.pointerId;jb.setPointerCapture(e.pointerId);jm(e)});
-jb.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
-const jend=e=>{if(e.pointerId===jid){jid=null;joy.x=joy.y=0;jk.style.transform='none'}};
-jb.addEventListener('pointerup',jend);jb.addEventListener('pointercancel',jend);
 const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
 const hold=(id,k)=>{const b=$(id),on=()=>tb[k]=1,off=()=>tb[k]=0;b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,off))};
 tap('bE',()=>press('KeyE'));tap('bV',()=>press('KeyV'));tap('bChase',()=>toggleRadar(true));hold('bHB','hb');hold('bSh','sh');
@@ -1223,5 +1280,89 @@ frame();
 window.addEventListener('load', function(){
   toggleRadar(false);
 });
+</script>
+<style>
+#gfxBtn{right:14px;top:204px;color:var(--fg);border:0;font:inherit;font-size:14px;cursor:pointer;z-index:50}
+#gfx{right:14px;top:250px;width:260px;max-height:calc(100% - 275px);overflow:auto;display:none;z-index:60;font-size:13px;line-height:1.35;touch-action:pan-y;padding:10px 12px}
+#gfx h4{margin:12px 0 4px;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#gfx h4:first-child{margin-top:0}
+#gfx .r{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#gfx .r>span:first-child{flex:0 0 auto}
+#gfx .r .v{min-width:48px;text-align:right;opacity:.75;font-variant-numeric:tabular-nums}
+#gfx input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+#gfx input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+#gfx select,#gfx button{background:#1b2133;color:var(--fg);border:1px solid #fff3;border-radius:6px;padding:3px 6px;font:inherit}
+#gfx button{width:100%;margin-top:10px;cursor:pointer}
+</style>
+<button class="p" id="gfxBtn">⚙ Графика</button>
+<div class="p" id="gfx"></div>
+<script>
+(function(){
+const coarse=matchMedia('(pointer:coarse)').matches,KEY='rrd-gfx-v1';
+const DEF={res:Math.min(devicePixelRatio,coarse?1.5:2),fov:70,dist:2300,tone:'off',exp:1,shadow:!coarse,smap:2048,sdist:160,trees:1,clouds:true,ground:true,mini:true,info:true,fps:false};
+const UI=[['Изображение'],
+['res','Разрешение',.5,2,.25,v=>v+'×'],['fov','Угол обзора',55,100,1,v=>v+'°'],['dist','Дальность',600,4000,100,v=>v+' м'],
+['tone','Тон-маппинг',[['off','Выкл'],['aces','Кино (ACES)'],['rh','Мягкий']]],['exp','Экспозиция',.5,2,.05,v=>(+v).toFixed(2)],
+['Тени'],['shadow','Тени от солнца','chk'],['smap','Качество',[[1024,'Низкое'],[2048,'Среднее'],[4096,'Высокое']]],['sdist','Дальность теней',60,400,20,v=>v+' м'],
+['Мир'],['trees','Плотность деревьев',0,1,.05,v=>Math.round(v*100)+'%'],['clouds','Облака','chk'],['ground','Текстура земли','chk'],
+['Интерфейс'],['mini','Миникарта','chk'],['info','Инфо-панель','chk'],['fps','Счётчик FPS','chk']];
+let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+const $g=id=>document.getElementById(id),btn=$g('gfxBtn'),box=$g('gfx');
+// --- ground texture
+const makeTile=(base,grain,count,repeat)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,128);
+for(let i=0;i<count;i++){const v=grain[0]+Math.random()*(grain[1]-grain[0]);x.fillStyle='rgba('+v+','+v+','+v+','+(.12+Math.random()*.32)+')';const w=1+Math.random()*3;x.fillRect(Math.random()*128,Math.random()*128,w,w)}
+const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=ren.capabilities.getMaxAnisotropy();return t};
+const gt=makeTile('#b7b9a2',[95,170],1100,H*2/18);
+const roadCanvas=document.createElement('canvas');roadCanvas.width=roadCanvas.height=256;const roadCtx=roadCanvas.getContext('2d');const roadImg=roadCtx.createImageData(256,256);for(let p=0;p<roadImg.data.length;p+=4){const n=(Math.random()-.5)*17,v=57+n;roadImg.data[p]=v;roadImg.data[p+1]=v+1;roadImg.data[p+2]=v+3;roadImg.data[p+3]=255}roadCtx.putImageData(roadImg,0,0);for(let i=0;i<520;i++){const v=45+Math.random()*35;roadCtx.fillStyle='rgba('+v+','+(v+1)+','+(v+2)+','+(0.08+Math.random()*.12)+')';roadCtx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1)}const roadTex=new T.CanvasTexture(roadCanvas);roadTex.wrapS=roadTex.wrapT=T.RepeatWrapping;roadTex.anisotropy=ren.capabilities.getMaxAnisotropy();
+const concreteTex=makeTile('#a6a39a',[115,205],700,2);
+// Не растягиваем один квадрат асфальта на всю улицу: повторяем его по длине дороги.
+scene.traverse(o=>{if(o.isMesh&&o.material===rm){const m=rm.clone(),t=roadTex.clone();t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,Math.max(1,(o.geometry.parameters.depth||100)/14));t.needsUpdate=true;m.map=t;m.color.set(0xffffff);m.needsUpdate=true;o.material=m}});
+bm.forEach(m=>{m.map=concreteTex;m.color.set(0xffffff);m.needsUpdate=true});
+// --- shadows setup
+const dir=new T.Vector3(0,1,0),last=new T.Vector3(1e9,0,0),tg=new T.Vector3();
+scene.add(sun.target);sun.shadow.bias=-0.00015;sun.shadow.normalBias=.08;
+scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+ if(m&&m.isMeshLambertMaterial&&!m.transparent)o.receiveShadow=true;
+ if(o.geometry===ug||o===tm)o.castShadow=true});
+carG.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});
+const mats=()=>scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});
+let shOn=false;
+function shadowCfg(){const s=S.sdist;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:.5,far:900});sun.shadow.camera.updateProjectionMatrix();
+ sun.shadow.mapSize.set(+S.smap,+S.smap);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+function apply(k){switch(k){
+ case'res':ren.setPixelRatio(+S.res);ren.setSize(innerWidth,innerHeight,false);break;
+ case'fov':cam.fov=+S.fov;cam.updateProjectionMatrix();break;
+ case'dist':scene.fog.far=+S.dist;scene.fog.near=Math.min(300,S.dist*.15);break;
+ case'tone':case'exp':ren.toneMapping={off:T.NoToneMapping,aces:T.ACESFilmicToneMapping,rh:T.ReinhardToneMapping}[S.tone];ren.toneMappingExposure=+S.exp;if(k=='tone')mats();break;
+ case'shadow':ren.shadowMap.enabled=!!S.shadow;ren.shadowMap.type=T.PCFSoftShadowMap;shadowCfg();mats();break;
+ case'smap':case'sdist':shadowCfg();break;
+ case'trees':tm.count=trunks.count=Math.round(NT*S.trees);break;
+ case'clouds':cloudGroup.visible=!!S.clouds;break;
+ case'ground':[gnd.material,tx.material].forEach(m=>{m.map=S.ground?gt:null;m.needsUpdate=true});break;
+ case'mini':$g('mapwrap').style.display=S.mini?'':'none';break;
+ case'info':$g('info').style.display=S.info?'':'none';break;
+ case'fps':if(!S.fps)btn.textContent='⚙ Графика';break}}
+// --- hook render: sun follows player, FPS
+const R0=ren.render.bind(ren);let fr=0,ft=performance.now();
+ren.render=function(s,c){
+ if(S.shadow){if(!sun.position.equals(last))dir.copy(sun.position).normalize();
+  const px=mode=='car'?car.x:P.x,pz=mode=='car'?car.z:P.z;tg.set(px,0,pz);sun.target.position.copy(tg);
+  sun.position.copy(tg).addScaledVector(dir,300);last.copy(sun.position);sun.castShadow=dir.y>.15&&sun.intensity>.05}
+ else sun.castShadow=false;
+ R0(s,c);fr++;const n=performance.now();if(n-ft>500){if(S.fps)btn.textContent='⚙ '+Math.round(fr*1000/(n-ft))+' fps';fr=0;ft=n}};
+// --- panel
+UI.forEach(d=>{if(d.length==1){const h=document.createElement('h4');h.textContent=d[0];box.appendChild(h);return}
+ const[k,lab,a,b,st,f]=d,r=document.createElement('div');r.className='r';r.innerHTML='<span>'+lab+'</span>';let el,vv;
+ if(a=='chk'){el=document.createElement('input');el.type='checkbox';el.checked=!!S[k];el.onchange=()=>{S[k]=el.checked;apply(k);save()}}
+ else if(Array.isArray(a)){el=document.createElement('select');a.forEach(o=>{const e=document.createElement('option');e.value=o[0];e.textContent=o[1];el.appendChild(e)});el.value=S[k];el.onchange=()=>{S[k]=isNaN(el.value)?el.value:+el.value;apply(k);save()}}
+ else{el=document.createElement('input');el.type='range';el.min=a;el.max=b;el.step=st;el.value=S[k];vv=document.createElement('span');vv.className='v';vv.textContent=f(S[k]);
+  el.oninput=()=>{S[k]=+el.value;vv.textContent=f(S[k]);apply(k)};el.onchange=save}
+ r.appendChild(el);vv&&r.appendChild(vv);r.dataset.k=k;box.appendChild(r)});
+const rb=document.createElement('button');rb.textContent='Сбросить по умолчанию';rb.onclick=()=>{S=Object.assign({},DEF);save();box.innerHTML='';location.reload()};box.appendChild(rb);
+['keydown','keyup'].forEach(n=>box.addEventListener(n,e=>e.stopPropagation()));
+btn.onclick=()=>{const o=box.style.display=='block';box.style.display=o?'none':'block';if(!o&&document.exitPointerLock)document.exitPointerLock()};
+Object.keys(DEF).forEach(apply);
+})();
 </script>
 </body></html>
