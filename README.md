@@ -1,1 +1,1 @@
-https://meteoarbuzik.github.io/Storm-Alley/index.htm
+https://meteoarbuzik.github.io/Storm-Alley/index.html
